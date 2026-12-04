@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f1115" />
+    <title>智域协同 (LanMind) — 本地优先 · 局域网去中心化全能协作平台</title>
+    <meta
+      name="description"
+      content="智域协同（LanMind）是一款面向办公室、项目现场与隔离内网团队的本地优先（Local-First）去中心化协作桌面应用。集多维任务排期、桌面日历挂件、Wiki 知识库、局域网加密 P2P 同步与聊天、光学文件传输、零知识密码库与多模型 AI 智能体于一体。"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="智域协同 (LanMind) — 本地优先的局域网协作桌面平台" />
+    <meta
+      property="og:description"
+      content="无需中心业务服务器。本机 SQLite 独立存储，局域网设备加密增量同步，支持私有化大模型、光学隔空传文件、零知识密码库与跨平台桌面日历。"
+    />
+    <meta property="og:image" content="/screenshots/01_kanban_view.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('lanmind-website-theme');
+          const theme = saved === 'light' || saved === 'dark' ? saved : 'dark';
+          document.documentElement.setAttribute('data-theme', theme);
+          const meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) {
+            meta.setAttribute('content', theme === 'light' ? '#f3f4f6' : '#0f1115');
+          }
+        } catch {
+          document.documentElement.setAttribute('data-theme', 'dark');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
