@@ -17,8 +17,8 @@ import { Navbar } from './components/Navbar';
 import { ScenariosSection } from './components/ScenariosSection';
 import { ALL_SCREENSHOTS } from './data/screenshots';
 import { useLatestRelease } from './hooks/useLatestRelease';
-import { detectPlatform } from './tools/formatters';
-import type { Locale, PlatformId, ThemeMode } from './types/site';
+import { detectArchitecture, detectPlatform } from './tools/formatters';
+import type { DesktopDevice, Locale, ThemeMode } from './types/site';
 
 function getInitialTheme(): ThemeMode {
   if (typeof document !== 'undefined') {
@@ -43,9 +43,29 @@ export function App() {
   const [theme, setTheme] = useState<ThemeMode>(getInitialTheme);
   const [locale, setLocale] = useState<Locale>(getInitialLocale);
   const [lightbox, setLightbox] = useState<LightboxPayload | null>(null);
-  const [detectedOs] = useState<PlatformId>(() =>
-    typeof navigator !== 'undefined' ? detectPlatform(navigator.userAgent) : 'windows'
-  );
+  const [device, setDevice] = useState<DesktopDevice | null>(() => {
+    const platform = detectPlatform(navigator.userAgent, navigator.maxTouchPoints);
+    return platform ? { platform, architecture: detectArchitecture(navigator.userAgent) } : null;
+  });
+  useEffect(() => {
+    const hints = (navigator as Navigator & {
+      userAgentData?: {
+        mobile: boolean;
+        getHighEntropyValues(hints: string[]): Promise<{ architecture?: string; bitness?: string }>;
+      };
+    }).userAgentData;
+    if (!hints) return;
+    if (hints.mobile) { setDevice(null); return; }
+    let active = true;
+    void hints.getHighEntropyValues(['architecture', 'bitness']).then(({ architecture, bitness }) => {
+      if (!active) return;
+      const detected = architecture === 'x86' && bitness === '64' ? 'x64'
+        : architecture === 'arm' && bitness === '64' ? 'arm64'
+        : bitness === '32' ? detectArchitecture(architecture ?? '') : null;
+      if (detected) setDevice((current) => current && { ...current, architecture: detected });
+    }).catch(() => {});
+    return () => { active = false; };
+  }, []);
   const { release, isLive } = useLatestRelease();
 
   useEffect(() => {
@@ -88,7 +108,7 @@ export function App() {
         <HeroSection
           locale={locale}
           theme={theme}
-          detectedOs={detectedOs}
+          device={device}
           release={release}
           onInspectImage={inspectImage}
         />
@@ -98,7 +118,7 @@ export function App() {
         <ScenariosSection locale={locale} />
         <DownloadSection
           locale={locale}
-          detectedOs={detectedOs}
+          device={device}
           release={release}
           isLiveRelease={isLive}
         />

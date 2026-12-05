@@ -25,6 +25,8 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
     {
       id: 'win-nsis',
       platform: 'windows',
+      architecture: 'x64',
+      version: '0.2.4',
       label: { zh: 'Windows 安装向导 (NSIS)', en: 'Windows Installer (NSIS)' },
       format: '.exe · x64',
       fileName: 'LanMind_0.2.4_x64-setup.exe',
@@ -39,6 +41,8 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
     {
       id: 'win-msi-zh',
       platform: 'windows',
+      architecture: 'x64',
+      version: '0.2.4',
       label: { zh: 'Windows 中文静默包 (MSI)', en: 'Windows MSI (zh-CN)' },
       format: '.msi · x64',
       fileName: 'LanMind_0.2.4_x64_zh-CN.msi',
@@ -52,6 +56,8 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
     {
       id: 'win-msi-en',
       platform: 'windows',
+      architecture: 'x64',
+      version: '0.2.4',
       label: { zh: 'Windows 英文安装包 (MSI)', en: 'Windows MSI (en-US)' },
       format: '.msi · x64',
       fileName: 'LanMind_0.2.4_x64_en-US.msi',
@@ -65,6 +71,8 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
     {
       id: 'linux-deb',
       platform: 'linux',
+      architecture: 'x64',
+      version: '0.2.4',
       label: { zh: 'Ubuntu / Debian 安装包', en: 'Ubuntu / Debian Package' },
       format: '.deb · x86_64',
       fileName: 'LanMind_0.2.4_amd64.deb',
@@ -79,6 +87,8 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
     {
       id: 'linux-appimage',
       platform: 'linux',
+      architecture: 'x64',
+      version: '0.2.4',
       label: { zh: 'Linux 便携镜像', en: 'Linux Portable Image' },
       format: '.AppImage · x86_64',
       fileName: 'LanMind_0.2.4_amd64.AppImage',
@@ -92,6 +102,8 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
     {
       id: 'linux-rpm',
       platform: 'linux',
+      architecture: 'x64',
+      version: '0.2.4',
       label: { zh: 'Fedora / RHEL 安装包', en: 'Fedora / RHEL Package' },
       format: '.rpm · x86_64',
       fileName: 'LanMind-0.2.4-1.x86_64.rpm',

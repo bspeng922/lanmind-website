@@ -28,8 +28,12 @@ test('detectPlatform identifies Windows, macOS, and desktop Linux', () => {
   assert.equal(detectPlatform('Mozilla/5.0 (Windows NT 10.0; Win64; x64)'), 'windows');
   assert.equal(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5)'), 'macos');
   assert.equal(detectPlatform('Mozilla/5.0 (X11; Ubuntu; Linux x86_64)'), 'linux');
-  assert.equal(detectPlatform('Mozilla/5.0 (Linux; Android 14)'), 'windows');
-  assert.equal(getPlatformDisplayName('linux', 'en'), 'Linux (x86_64)');
+  assert.equal(detectPlatform('Mozilla/5.0 (Linux; Android 14)'), null);
+  assert.equal(detectPlatform('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)'), null);
+  assert.equal(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)'), 'macos');
+  assert.equal(detectPlatform('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15)', 5), null);
+  assert.equal(detectPlatform(''), null);
+  assert.equal(getPlatformDisplayName('linux', 'en'), 'Linux');
 });
 
 test('matchAssetRule classifies official installers and ignores signature files', () => {
@@ -70,7 +74,20 @@ test('mapGitHubRelease parses valid API responses and falls back on malformed in
   assert.equal(mapped.tagName, 'v0.2.5');
   assert.equal(mapped.publishedAt, '2026-12-05');
   assert.equal(mapped.assets.length, 2);
-  assert.equal(pickPrimaryAsset(mapped, 'windows')?.id, 'win-nsis');
-  assert.equal(pickPrimaryAsset(mapped, 'linux')?.id, 'linux-deb');
-  assert.equal(pickPrimaryAsset(mapped, 'macos'), undefined);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'windows', architecture: 'x64' })?.id, 'LanMind_0.2.5_x64-setup.exe');
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'linux', architecture: 'x64' })?.id, 'LanMind_0.2.5_amd64.deb');
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'macos', architecture: 'arm64' }), undefined);
+});
+
+test('a partial release retains verified downloads and recommends only compatible architectures', () => {
+  const names = ['LanMind_0.3.0_aarch64-setup.exe', 'LanMind_0.3.0_x64-setup.exe', 'LanMind_0.3.0_universal.dmg'];
+  const assets = names.map(name => ({ name, browser_download_url: `https://example.com/${name}` }));
+  const mapped = mapGitHubRelease({ tag_name: 'v0.3.0', assets }, FALLBACK_RELEASE);
+  assert.equal(new Set(mapped.assets.map(item => item.id)).size, mapped.assets.length);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'windows', architecture: 'arm64' })?.fileName, names[0]);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'windows', architecture: 'x64' })?.fileName, names[1]);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'macos', architecture: 'arm64' })?.fileName, names[2]);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'linux', architecture: 'x64' })?.version, FALLBACK_RELEASE.version);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'linux', architecture: 'arm64' }), undefined);
+  assert.equal(pickPrimaryAsset(mapped, null), undefined);
 });

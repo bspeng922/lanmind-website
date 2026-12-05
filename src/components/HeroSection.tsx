@@ -2,7 +2,7 @@
  * src/components/HeroSection.tsx — Above-the-fold hero with OS-aware download CTA and interactive window showcase.
  *
  * CALLING SPEC:
- *   <HeroSection locale={locale} theme={theme} detectedOs={os} release={release} onInspectImage={...} />
+ *   <HeroSection locale={locale} theme={theme} device={device} release={release} onInspectImage={...} />
  *   Side effects: None.
  */
 import { ArrowRight, CheckCircle2, Download, Expand, Monitor, Sparkles } from 'lucide-react';
@@ -11,12 +11,12 @@ import { HERO_TABS } from '../data/screenshots';
 import { SITE_COPY } from '../data/siteCopy';
 import { formatBytes, getPlatformDisplayName, pickText } from '../tools/formatters';
 import { pickPrimaryAsset } from '../tools/releaseMapper';
-import type { Locale, PlatformId, ReleaseSnapshot, ThemeMode } from '../types/site';
+import type { DesktopDevice, Locale, ReleaseSnapshot, ThemeMode } from '../types/site';
 
 interface HeroSectionProps {
   readonly locale: Locale;
   readonly theme: ThemeMode;
-  readonly detectedOs: PlatformId;
+  readonly device: DesktopDevice | null;
   readonly release: ReleaseSnapshot;
   readonly onInspectImage: (imagePath: string, title: string, description: string) => void;
 }
@@ -24,7 +24,7 @@ interface HeroSectionProps {
 export function HeroSection({
   locale,
   theme,
-  detectedOs,
+  device,
   release,
   onInspectImage,
 }: HeroSectionProps) {
@@ -33,7 +33,7 @@ export function HeroSection({
   const effectiveTabId = selectedTabId ?? (theme === 'light' ? 'timeline' : HERO_TABS[0].id);
   const activeTab = HERO_TABS.find((tab) => tab.id === effectiveTabId) ?? HERO_TABS[0];
   const displayImage = activeTab.imagePath;
-  const primaryAsset = pickPrimaryAsset(release, detectedOs);
+  const primaryAsset = pickPrimaryAsset(release, device);
 
   return (
     <section id="top" className="hero-backdrop relative overflow-hidden border-b border-[var(--border-subtle)] pt-14 pb-20 sm:pt-20 sm:pb-24">
@@ -66,7 +66,8 @@ export function HeroSection({
               >
                 <Download className="h-4 w-4 shrink-0" />
                 <span>
-                  {pickText(SITE_COPY.hero.primaryCta, locale)} · {getPlatformDisplayName(detectedOs, locale)}
+                  {pickText(SITE_COPY.hero.primaryCta, locale)} · {getPlatformDisplayName(primaryAsset.platform, locale)} · {primaryAsset.architecture}
+                  {primaryAsset.version !== release.version && ` (v${primaryAsset.version})`}
                 </span>
                 {primaryAsset.sizeBytes > 0 && (
                   <span className="shrink-0 whitespace-nowrap rounded-md bg-white/18 px-1.5 py-0.5 font-mono text-[11px]">

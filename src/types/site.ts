@@ -9,6 +9,11 @@
 export type Locale = 'zh' | 'en';
 export type ThemeMode = 'dark' | 'light';
 export type PlatformId = 'windows' | 'linux' | 'macos';
+export type Architecture = 'x64' | 'arm64' | 'x86' | 'arm';
+export interface DesktopDevice {
+  readonly platform: PlatformId;
+  readonly architecture: Architecture | 'universal' | null;
+}
 
 export interface BilingualText {
   readonly zh: string;
@@ -75,6 +80,8 @@ export interface ScenarioCard {
 export interface ReleaseAsset {
   readonly id: string;
   readonly platform: PlatformId;
+  readonly architecture: Architecture | 'universal';
+  readonly version: string;
   readonly label: BilingualText;
   readonly format: string;
   readonly fileName: string;

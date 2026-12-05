@@ -2,7 +2,7 @@
  * src/components/DownloadSection.tsx — OS-aware installer matrix and source build commands.
  *
  * CALLING SPEC:
- *   <DownloadSection locale={locale} detectedOs={os} release={release} isLiveRelease={isLive} />
+ *   <DownloadSection locale={locale} device={device} release={release} isLiveRelease={isLive} />
  *   Side effects: Writes selected shell commands to navigator.clipboard on Copy button click.
  */
 import {
@@ -17,41 +17,34 @@ import { useState } from 'react';
 import { REPO_URL, SOURCE_BUILD_COMMANDS } from '../data/releases';
 import { SITE_COPY } from '../data/siteCopy';
 import { formatBytes, getPlatformDisplayName, pickText } from '../tools/formatters';
-import type { Locale, PlatformId, ReleaseAsset, ReleaseSnapshot } from '../types/site';
+import { pickPrimaryAsset } from '../tools/releaseMapper';
+import type { DesktopDevice, Locale, PlatformId, ReleaseSnapshot } from '../types/site';
 
 interface DownloadSectionProps {
   readonly locale: Locale;
-  readonly detectedOs: PlatformId;
+  readonly device: DesktopDevice | null;
   readonly release: ReleaseSnapshot;
   readonly isLiveRelease: boolean;
 }
 
 export function DownloadSection({
   locale,
-  detectedOs,
+  device,
   release,
   isLiveRelease,
 }: DownloadSectionProps) {
-  const [activeBuildTab, setActiveBuildTab] = useState<PlatformId>(detectedOs);
+  const [activeBuildTab, setActiveBuildTab] = useState<PlatformId>(device?.platform ?? 'windows');
   const [copied, setCopied] = useState(false);
 
-  const windowsAssets = release.assets.filter((item) => item.platform === 'windows');
-  const linuxAssets = release.assets.filter((item) => item.platform === 'linux');
-
-  const platformGroups: ReadonlyArray<{
-    readonly id: 'windows' | 'linux';
-    readonly title: string;
-    readonly items: readonly ReleaseAsset[];
-  }> =
-    detectedOs === 'linux'
-      ? [
-          { id: 'linux', title: 'Linux (x86_64)', items: linuxAssets },
-          { id: 'windows', title: 'Windows (x64)', items: windowsAssets },
-        ]
-      : [
-          { id: 'windows', title: 'Windows (x64)', items: windowsAssets },
-          { id: 'linux', title: 'Linux (x86_64)', items: linuxAssets },
-        ];
+  const primaryAsset = pickPrimaryAsset(release, device);
+  const platforms: PlatformId[] = ['windows', 'linux', 'macos'];
+  if (device) {
+    platforms.splice(platforms.indexOf(device.platform), 1);
+    platforms.unshift(device.platform);
+  }
+  const platformGroups = platforms.map((id) => ({
+    id, items: release.assets.filter((item) => item.platform === id),
+  })).filter((group) => group.items.length > 0);
 
   const activeRecipe = SOURCE_BUILD_COMMANDS[activeBuildTab];
 
@@ -80,12 +73,13 @@ export function DownloadSection({
           </p>
 
           <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5 text-xs">
-            <span className="rounded-full border border-[var(--border-main)] bg-[var(--bg-card)] px-3 py-1 font-medium text-[var(--text-sub)]">
+            {device && <span className="rounded-full border border-[var(--border-main)] bg-[var(--bg-card)] px-3 py-1 font-medium text-[var(--text-sub)]">
               {pickText(SITE_COPY.download.detectedPrefix, locale)}{' '}
               <strong className="text-[var(--text-main)]">
-                {getPlatformDisplayName(detectedOs, locale)}
+                {getPlatformDisplayName(device.platform, locale)}
+                {device.architecture && ` · ${device.architecture}`}
               </strong>
-            </span>
+            </span>}
             <span className="rounded-full border border-[var(--border-main)] bg-[var(--accent-subtle)] px-3 py-1 font-mono font-medium text-[var(--accent-text)]">
               {pickText(SITE_COPY.download.liveReleaseTag, locale)}: {release.tagName}
               {isLiveRelease ? ' · Live' : ''}
@@ -99,7 +93,7 @@ export function DownloadSection({
         {/* Binary Installer Cards */}
         <div className="mt-12 grid gap-6 lg:grid-cols-2">
           {platformGroups.map((group) => {
-            const isDetectedGroup = group.id === detectedOs;
+            const isDetectedGroup = group.id === primaryAsset?.platform;
             return (
               <div
                 key={group.id}
@@ -108,7 +102,7 @@ export function DownloadSection({
                 }`}
               >
                 <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-4">
-                  <h3 className="text-base font-bold text-[var(--text-main)]">{group.title}</h3>
+                  <h3 className="text-base font-bold text-[var(--text-main)]">{getPlatformDisplayName(group.id, locale)}</h3>
                   {isDetectedGroup && (
                     <span className="rounded-full bg-[var(--accent-subtle)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--accent-text)]">
                       {pickText(SITE_COPY.download.recommendedTag, locale)}
@@ -119,7 +113,7 @@ export function DownloadSection({
                 <div className="mt-4 space-y-3">
                   {group.items.map((asset) => (
                     <div
-                      key={asset.id}
+                      key={asset.downloadUrl}
                       className="flex flex-col justify-between gap-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4 sm:flex-row sm:items-center"
                     >
                       <div className="min-w-0">
@@ -135,6 +129,7 @@ export function DownloadSection({
                           {pickText(asset.note, locale)}
                         </p>
                         <p className="mt-1 font-mono text-[11px] text-[var(--text-muted)]">
+                          {asset.version !== release.version && `v${asset.version} · `}
                           {asset.fileName}
                           {asset.sizeBytes > 0 ? ` · ${formatBytes(asset.sizeBytes)}` : ''}
                         </p>
@@ -143,7 +138,7 @@ export function DownloadSection({
                       <a
                         href={asset.downloadUrl}
                         className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold ${
-                          asset.recommended ? 'btn-primary' : 'btn-secondary'
+                          asset === primaryAsset ? 'btn-primary' : 'btn-secondary'
                         }`}
                       >
                         <Download className="h-3.5 w-3.5" />

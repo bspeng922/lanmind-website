@@ -6,7 +6,8 @@
  *   mapGitHubRelease(payload, fallback) -> ReleaseSnapshot
  *   pickPrimaryAsset(snapshot, platform) -> ReleaseAsset | undefined
  */
-import type { BilingualText, PlatformId, ReleaseAsset, ReleaseSnapshot } from '../types/site';
+import type { BilingualText, DesktopDevice, PlatformId, ReleaseAsset, ReleaseSnapshot } from '../types/site';
+import { detectArchitecture } from './formatters.ts';
 
 export interface GitHubReleaseAssetRaw {
   readonly name?: unknown;
@@ -100,6 +101,15 @@ const ASSET_RULES: readonly AssetRule[] = [
       en: 'RPM bundle for Fedora, RHEL, and CentOS Stream',
     },
   },
+  {
+    suffix: '.dmg',
+    id: 'mac-dmg',
+    platform: 'macos',
+    format: '.dmg',
+    label: { zh: 'macOS 安装镜像', en: 'macOS Disk Image' },
+    note: { zh: '打开镜像后将应用拖入“应用程序”', en: 'Open the image and drag the app to Applications' },
+    recommended: true,
+  },
 ];
 
 /**
@@ -142,7 +152,8 @@ export function mapGitHubRelease(payload: unknown, fallback: ReleaseSnapshot): R
     return fallback;
   }
 
-  const mappedAssets: ReleaseAsset[] = [];
+  const version = tagName.replace(/^v/i, '');
+  const mappedAssets = new Map<string, ReleaseAsset>();
   for (const entry of raw.assets) {
     if (!entry || typeof entry !== 'object') continue;
     const item = entry as GitHubReleaseAssetRaw;
@@ -155,13 +166,16 @@ export function mapGitHubRelease(payload: unknown, fallback: ReleaseSnapshot): R
     }
 
     const rule = matchAssetRule(item.name);
-    if (!rule) continue;
+    const architecture = detectArchitecture(item.name.replaceAll('_', '-').replace(/x86-64/gi, 'x86_64'));
+    if (!rule || !architecture) continue;
 
-    mappedAssets.push({
-      id: rule.id,
+    mappedAssets.set(item.name, {
+      id: item.name,
       platform: rule.platform,
+      architecture,
+      version,
       label: rule.label,
-      format: rule.format,
+      format: `${rule.format.split(' · ')[0]} · ${architecture}`,
       fileName: item.name,
       downloadUrl: item.browser_download_url,
       sizeBytes: typeof item.size === 'number' && item.size > 0 ? item.size : 0,
@@ -170,7 +184,7 @@ export function mapGitHubRelease(payload: unknown, fallback: ReleaseSnapshot): R
     });
   }
 
-  if (mappedAssets.length === 0) {
+  if (mappedAssets.size === 0) {
     return fallback;
   }
 
@@ -179,13 +193,15 @@ export function mapGitHubRelease(payload: unknown, fallback: ReleaseSnapshot): R
       ? raw.published_at.slice(0, 10)
       : fallback.publishedAt;
 
+  const assets = [...mappedAssets.values()];
+  const available = new Set(assets.map((asset) => `${asset.platform}:${asset.architecture}`));
   return {
-    version: tagName.replace(/^v/i, ''),
+    version,
     tagName,
     sourceVersion: fallback.sourceVersion,
     releaseUrl,
     publishedAt,
-    assets: mappedAssets,
+    assets: [...assets, ...fallback.assets.filter((asset) => !available.has(`${asset.platform}:${asset.architecture}`))],
   };
 }
 
@@ -198,7 +214,11 @@ export function mapGitHubRelease(payload: unknown, fallback: ReleaseSnapshot): R
  *   Side effects: None
  *   Deterministic: same input -> same output
  */
-export function pickPrimaryAsset(snapshot: ReleaseSnapshot, platform: PlatformId): ReleaseAsset | undefined {
-  const candidates = snapshot.assets.filter((asset) => asset.platform === platform);
-  return candidates.find((asset) => asset.recommended) ?? candidates[0];
+export function pickPrimaryAsset(snapshot: ReleaseSnapshot, device: DesktopDevice | null): ReleaseAsset | undefined {
+  if (!device) return undefined;
+  const candidates = snapshot.assets.filter((asset) => asset.platform === device.platform
+    && (asset.architecture === 'universal' || asset.architecture === device.architecture));
+  const current = candidates.filter((asset) => asset.version === snapshot.version);
+  const compatible = current.length ? current : candidates;
+  return compatible.find((asset) => asset.recommended) ?? compatible[0];
 }

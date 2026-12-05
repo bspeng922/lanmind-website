@@ -28,7 +28,7 @@ export function useLatestRelease(): { readonly release: ReleaseSnapshot; readonl
         const json: unknown = await response.json();
         const mapped = mapGitHubRelease(json, FALLBACK_RELEASE);
         setRelease(mapped);
-        setIsLive(true);
+        setIsLive(mapped !== FALLBACK_RELEASE);
       } catch {
         // Keep verified fallback snapshot offline or when rate-limited
       }

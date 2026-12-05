@@ -7,11 +7,11 @@
  *   detectPlatform(userAgent) -> PlatformId
  *   getPlatformDisplayName(platform, locale) -> string
  */
-import type { BilingualText, Locale, PlatformId } from '../types/site';
+import type { BilingualText, DesktopDevice, Locale, PlatformId } from '../types/site';
 
 const PLATFORM_NAMES: Record<PlatformId, BilingualText> = {
-  windows: { zh: 'Windows (x64)', en: 'Windows (x64)' },
-  linux: { zh: 'Linux (x86_64)', en: 'Linux (x86_64)' },
+  windows: { zh: 'Windows', en: 'Windows' },
+  linux: { zh: 'Linux', en: 'Linux' },
   macos: { zh: 'macOS', en: 'macOS' },
 };
 
@@ -56,19 +56,29 @@ export function formatBytes(bytes: number): string {
  *
  * TOOL CONTRACT:
  *   Input: userAgent string (or empty string in SSR/Node)
- *   Output: 'windows' | 'linux' | 'macos' (defaults to 'windows')
+ *   Output: desktop platform or null
  *   Side effects: None
  *   Deterministic: same input -> same output
  */
-export function detectPlatform(userAgent: string): PlatformId {
+export function detectPlatform(userAgent: string, touchPoints = 0): PlatformId | null {
   const normalized = userAgent.toLowerCase();
+  if (/android|iphone|ipad|ipod|mobile|cros/.test(normalized)) return null;
   if (normalized.includes('mac os') || normalized.includes('macintosh')) {
-    return 'macos';
+    return touchPoints > 1 ? null : 'macos';
   }
   if (normalized.includes('linux') && !normalized.includes('android')) {
     return 'linux';
   }
-  return 'windows';
+  return normalized.includes('windows nt') ? 'windows' : null;
+}
+
+export function detectArchitecture(value: string): DesktopDevice['architecture'] {
+  if (/\b(?:aarch64|arm64)\b/i.test(value)) return 'arm64';
+  if (/(?:^|[^a-z0-9])(?:x86_64|x64|amd64|win64|wow64)(?=$|[^a-z0-9])/i.test(value)) return 'x64';
+  if (/(?:^|[^a-z0-9])(?:i[3-6]86|x86|win32)(?=$|[^a-z0-9])/i.test(value)) return 'x86';
+  if (/\b(?:armv[5-8]l?|armhf|armel|arm)\b/i.test(value)) return 'arm';
+  if (/\buniversal(?:2)?\b/i.test(value)) return 'universal';
+  return null;
 }
 
 /**
