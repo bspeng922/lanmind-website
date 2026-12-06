@@ -96,12 +96,12 @@ export const FEATURE_PILLARS: readonly FeaturePillar[] = [
     specTag: 'UDP 45991 · ChaCha20-Poly1305 · 2 GB Share',
     bullets: [
       {
-        zh: '基于单调操作日志与设备公钥 TOFU 固定，离线期间本地编辑，重连局域网后按游标断点续传并幂等合并',
-        en: 'Monotonic op-logs & TOFU device key pinning; edit offline and resume cursor-verified sync on reconnect',
+        zh: '本地编辑后立即唤醒在线设备同步。离线时可继续工作，重连后自动补传变更。',
+        en: 'Local edits wake online peers for sync. Keep working offline and catch up automatically on reconnect.',
       },
       {
-        zh: '全员广播、项目频道、自定义群组与点对点单聊，支持组织树在线态、公告置顶、已读回执、@提醒与任务卡片引用',
-        en: 'Broadcasts, project channels, group chats & DMs with org presence, pinned notices, read receipts, @mentions & task links',
+        zh: '支持广播、项目频道、群聊与单聊。进入会话直接查看最近消息，向上滚动加载历史。',
+        en: 'Use broadcasts, project channels, groups, or direct messages. See recent messages on entry and scroll up for history.',
       },
       {
         zh: '内置桌面截图涂鸦标注、消息一键转任务，以及 1 MiB 分块、SHA-256 校验与 ChaCha20-Poly1305 加密文件传输',
@@ -138,8 +138,8 @@ export const FEATURE_PILLARS: readonly FeaturePillar[] = [
         en: 'Explicitly approved directory tools with backup rollback, PDF/DOCX/XLSX text extraction, sandboxed JS & scheduled jobs',
       },
       {
-        zh: '基于 SQLite 真实任务事实自动汇总日/周/月/季/半年/年报，支持自定义主题模板导出 16:9 .pptx 演示文档',
-        en: 'Generates daily-to-annual reports grounded in real SQLite task records and exports custom-themed 16:9 .pptx decks',
+        zh: '按周期汇总任务，导出 CSV 或 JSON 任务清单，也可编辑提示词生成工作汇报或 16:9 PPTX。',
+        en: 'Summarize tasks by reporting period, export the task list as CSV or JSON, or edit the prompt to generate a report or a 16:9 PPTX deck.',
       },
     ],
     screenshots: byId(['ai-agent', 'report-studio']),

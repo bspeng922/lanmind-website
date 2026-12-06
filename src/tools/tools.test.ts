@@ -42,6 +42,8 @@ test('matchAssetRule classifies official installers and ignores signature files'
   assert.equal(matchAssetRule('LanMind_0.2.4_amd64.deb')?.id, 'linux-deb');
   assert.equal(matchAssetRule('LanMind_0.2.4_amd64.AppImage')?.id, 'linux-appimage');
   assert.equal(matchAssetRule('LanMind-0.2.4-1.x86_64.rpm')?.id, 'linux-rpm');
+  assert.equal(matchAssetRule('LanMind_0.2.5_aarch64.dmg')?.id, 'mac-dmg-arm64');
+  assert.equal(matchAssetRule('LanMind_0.2.5_x64.dmg')?.id, 'mac-dmg-x64');
   assert.equal(matchAssetRule('LanMind_0.2.4_x64-setup.exe.sig'), null);
 });
 
@@ -65,6 +67,16 @@ test('mapGitHubRelease parses valid API responses and falls back on malformed in
           size: 21500000,
           browser_download_url: 'https://github.com/bspeng922/lanmind/releases/download/v0.2.5/LanMind_0.2.5_amd64.deb',
         },
+        {
+          name: 'LanMind_0.2.5_aarch64.dmg',
+          size: 20000000,
+          browser_download_url: 'https://github.com/bspeng922/lanmind/releases/download/v0.2.5/LanMind_0.2.5_aarch64.dmg',
+        },
+        {
+          name: 'LanMind_0.2.5_x64.dmg',
+          size: 21000000,
+          browser_download_url: 'https://github.com/bspeng922/lanmind/releases/download/v0.2.5/LanMind_0.2.5_x64.dmg',
+        },
       ],
     },
     FALLBACK_RELEASE
@@ -73,10 +85,11 @@ test('mapGitHubRelease parses valid API responses and falls back on malformed in
   assert.equal(mapped.version, '0.2.5');
   assert.equal(mapped.tagName, 'v0.2.5');
   assert.equal(mapped.publishedAt, '2026-12-05');
-  assert.equal(mapped.assets.length, 2);
+  assert.equal(mapped.assets.length, 4);
   assert.equal(pickPrimaryAsset(mapped, { platform: 'windows', architecture: 'x64' })?.id, 'LanMind_0.2.5_x64-setup.exe');
   assert.equal(pickPrimaryAsset(mapped, { platform: 'linux', architecture: 'x64' })?.id, 'LanMind_0.2.5_amd64.deb');
-  assert.equal(pickPrimaryAsset(mapped, { platform: 'macos', architecture: 'arm64' }), undefined);
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'macos', architecture: 'arm64' })?.fileName, 'LanMind_0.2.5_aarch64.dmg');
+  assert.equal(pickPrimaryAsset(mapped, { platform: 'macos', architecture: 'x64' })?.fileName, 'LanMind_0.2.5_x64.dmg');
 });
 
 test('a partial release retains verified downloads and recommends only compatible architectures', () => {

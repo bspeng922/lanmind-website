@@ -45,7 +45,8 @@ export function HeroSection({
               <span>{pickText(SITE_COPY.hero.eyebrow, locale)}</span>
             </span>
             <span className="font-mono text-[var(--accent-text)]">
-              {release.tagName} ({release.sourceVersion} dev)
+              {release.tagName}
+              {release.sourceVersion !== release.tagName && ` (${release.sourceVersion} dev)`}
             </span>
           </div>
 

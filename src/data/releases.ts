@@ -3,7 +3,7 @@
  *
  * CALLING SPEC:
  *   REPO_OWNER / REPO_NAME: upstream desktop repository coordinates on GitHub.
- *   FALLBACK_RELEASE: verified v0.2.4 release metadata & asset sizes from GitHub Releases.
+ *   FALLBACK_RELEASE: verified v0.2.5 release metadata & asset sizes from GitHub Releases.
  *   SOURCE_BUILD_COMMANDS: exact verified commands per OS from lanmind/README.md.
  *   Side effects: None (pure immutable data).
  */
@@ -16,22 +16,22 @@ export const WEBSITE_REPO_URL = `https://github.com/${REPO_OWNER}/lanmind-websit
 export const LATEST_RELEASE_API = `https://api.github.com/repos/${REPO_OWNER}/${REPO_NAME}/releases/latest`;
 
 export const FALLBACK_RELEASE: ReleaseSnapshot = {
-  version: '0.2.4',
-  tagName: 'v0.2.4',
+  version: '0.2.5',
+  tagName: 'v0.2.5',
   sourceVersion: 'v0.2.5',
-  releaseUrl: `${REPO_URL}/releases/tag/v0.2.4`,
-  publishedAt: '2026-12-03',
+  releaseUrl: `${REPO_URL}/releases/tag/v0.2.5`,
+  publishedAt: '2026-12-06',
   assets: [
     {
       id: 'win-nsis',
       platform: 'windows',
       architecture: 'x64',
-      version: '0.2.4',
+      version: '0.2.5',
       label: { zh: 'Windows 安装向导 (NSIS)', en: 'Windows Installer (NSIS)' },
       format: '.exe · x64',
-      fileName: 'LanMind_0.2.4_x64-setup.exe',
-      downloadUrl: `${REPO_URL}/releases/download/v0.2.4/LanMind_0.2.4_x64-setup.exe`,
-      sizeBytes: 16483909,
+      fileName: 'LanMind_0.2.5_x64-setup.exe',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_x64-setup.exe`,
+      sizeBytes: 16814208,
       note: {
         zh: '推荐个人桌面安装，含桌面日历与托盘支持',
         en: 'Recommended desktop wizard with tray & desktop calendar support',
@@ -42,12 +42,12 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
       id: 'win-msi-zh',
       platform: 'windows',
       architecture: 'x64',
-      version: '0.2.4',
+      version: '0.2.5',
       label: { zh: 'Windows 中文静默包 (MSI)', en: 'Windows MSI (zh-CN)' },
       format: '.msi · x64',
-      fileName: 'LanMind_0.2.4_x64_zh-CN.msi',
-      downloadUrl: `${REPO_URL}/releases/download/v0.2.4/LanMind_0.2.4_x64_zh-CN.msi`,
-      sizeBytes: 19378176,
+      fileName: 'LanMind_0.2.5_x64_zh-CN.msi',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_x64_zh-CN.msi`,
+      sizeBytes: 19804160,
       note: {
         zh: '适用于内网组策略或命令行批量静默分发',
         en: 'Ideal for enterprise intranet silent MSI deployment',
@@ -57,12 +57,12 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
       id: 'win-msi-en',
       platform: 'windows',
       architecture: 'x64',
-      version: '0.2.4',
+      version: '0.2.5',
       label: { zh: 'Windows 英文安装包 (MSI)', en: 'Windows MSI (en-US)' },
       format: '.msi · x64',
-      fileName: 'LanMind_0.2.4_x64_en-US.msi',
-      downloadUrl: `${REPO_URL}/releases/download/v0.2.4/LanMind_0.2.4_x64_en-US.msi`,
-      sizeBytes: 19382272,
+      fileName: 'LanMind_0.2.5_x64_en-US.msi',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_x64_en-US.msi`,
+      sizeBytes: 19808256,
       note: {
         zh: '英文界面安装向导 MSI 安装包',
         en: 'English-language MSI installer for enterprise rollouts',
@@ -72,12 +72,12 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
       id: 'linux-deb',
       platform: 'linux',
       architecture: 'x64',
-      version: '0.2.4',
+      version: '0.2.5',
       label: { zh: 'Ubuntu / Debian 安装包', en: 'Ubuntu / Debian Package' },
       format: '.deb · x86_64',
-      fileName: 'LanMind_0.2.4_amd64.deb',
-      downloadUrl: `${REPO_URL}/releases/download/v0.2.4/LanMind_0.2.4_amd64.deb`,
-      sizeBytes: 21031006,
+      fileName: 'LanMind_0.2.5_amd64.deb',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_amd64.deb`,
+      sizeBytes: 21621392,
       note: {
         zh: '适配 Ubuntu / Debian 系发行版，支持 apt 安装',
         en: 'Native Debian package for Ubuntu & Debian derivatives',
@@ -88,12 +88,12 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
       id: 'linux-appimage',
       platform: 'linux',
       architecture: 'x64',
-      version: '0.2.4',
+      version: '0.2.5',
       label: { zh: 'Linux 便携镜像', en: 'Linux Portable Image' },
       format: '.AppImage · x86_64',
-      fileName: 'LanMind_0.2.4_amd64.AppImage',
-      downloadUrl: `${REPO_URL}/releases/download/v0.2.4/LanMind_0.2.4_amd64.AppImage`,
-      sizeBytes: 95984120,
+      fileName: 'LanMind_0.2.5_amd64.AppImage',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_amd64.AppImage`,
+      sizeBytes: 96487928,
       note: {
         zh: '免安装单文件运行，赋予执行权限即可启动',
         en: 'Portable single-file runtime; chmod +x and launch',
@@ -103,16 +103,42 @@ export const FALLBACK_RELEASE: ReleaseSnapshot = {
       id: 'linux-rpm',
       platform: 'linux',
       architecture: 'x64',
-      version: '0.2.4',
+      version: '0.2.5',
       label: { zh: 'Fedora / RHEL 安装包', en: 'Fedora / RHEL Package' },
       format: '.rpm · x86_64',
-      fileName: 'LanMind-0.2.4-1.x86_64.rpm',
-      downloadUrl: `${REPO_URL}/releases/download/v0.2.4/LanMind-0.2.4-1.x86_64.rpm`,
-      sizeBytes: 21030656,
+      fileName: 'LanMind-0.2.5-1.x86_64.rpm',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind-0.2.5-1.x86_64.rpm`,
+      sizeBytes: 21625280,
       note: {
         zh: '适用于 Fedora、CentOS Stream 与 RHEL 系桌面',
         en: 'RPM bundle for Fedora, RHEL, and CentOS Stream',
       },
+    },
+    {
+      id: 'mac-dmg-arm64',
+      platform: 'macos',
+      architecture: 'arm64',
+      version: '0.2.5',
+      label: { zh: 'macOS（Apple 芯片）', en: 'macOS (Apple silicon)' },
+      format: '.dmg · arm64',
+      fileName: 'LanMind_0.2.5_aarch64.dmg',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_aarch64.dmg`,
+      sizeBytes: 19448209,
+      note: { zh: '打开镜像后将应用拖入“应用程序”', en: 'Open the image and drag the app to Applications' },
+      recommended: true,
+    },
+    {
+      id: 'mac-dmg-x64',
+      platform: 'macos',
+      architecture: 'x64',
+      version: '0.2.5',
+      label: { zh: 'macOS（Intel）', en: 'macOS (Intel)' },
+      format: '.dmg · x64',
+      fileName: 'LanMind_0.2.5_x64.dmg',
+      downloadUrl: `${REPO_URL}/releases/download/v0.2.5/LanMind_0.2.5_x64.dmg`,
+      sizeBytes: 20594301,
+      note: { zh: '打开镜像后将应用拖入“应用程序”', en: 'Open the image and drag the app to Applications' },
+      recommended: true,
     },
   ],
 };
@@ -154,8 +180,8 @@ export const SOURCE_BUILD_COMMANDS: Record<
   macos: {
     title: { zh: 'macOS 源码构建 (.dmg / .app)', en: 'Build on macOS (.dmg / .app)' },
     prerequisite: {
-      zh: 'CI 当前默认不提供 macOS 预编译产物，请在配备 Xcode 命令行工具的 Mac 本机构建',
-      en: 'Prebuilt macOS binaries are not published on CI; build locally with Xcode Command Line Tools',
+      zh: '从源码构建需要 Node.js 22+、Rust stable 和 Xcode 命令行工具',
+      en: 'Requires Node.js 22+, Rust stable, and Xcode Command Line Tools',
     },
     commands: [
       'xcode-select --install',

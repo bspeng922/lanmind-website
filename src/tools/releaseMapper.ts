@@ -102,6 +102,24 @@ const ASSET_RULES: readonly AssetRule[] = [
     },
   },
   {
+    suffix: '_aarch64.dmg',
+    id: 'mac-dmg-arm64',
+    platform: 'macos',
+    format: '.dmg',
+    label: { zh: 'macOS（Apple 芯片）', en: 'macOS (Apple silicon)' },
+    note: { zh: '打开镜像后将应用拖入“应用程序”', en: 'Open the image and drag the app to Applications' },
+    recommended: true,
+  },
+  {
+    suffix: '_x64.dmg',
+    id: 'mac-dmg-x64',
+    platform: 'macos',
+    format: '.dmg',
+    label: { zh: 'macOS（Intel）', en: 'macOS (Intel)' },
+    note: { zh: '打开镜像后将应用拖入“应用程序”', en: 'Open the image and drag the app to Applications' },
+    recommended: true,
+  },
+  {
     suffix: '.dmg',
     id: 'mac-dmg',
     platform: 'macos',
@@ -209,8 +227,8 @@ export function mapGitHubRelease(payload: unknown, fallback: ReleaseSnapshot): R
  * Select the best recommended downloadable asset for a target OS platform.
  *
  * TOOL CONTRACT:
- *   Input: ReleaseSnapshot, PlatformId
- *   Output: primary ReleaseAsset for Windows/Linux, or undefined for macOS (source-build only)
+ *   Input: ReleaseSnapshot, DesktopDevice or null
+ *   Output: primary compatible ReleaseAsset or undefined
  *   Side effects: None
  *   Deterministic: same input -> same output
  */

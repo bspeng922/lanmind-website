@@ -64,7 +64,7 @@ interface SiteCopySchema {
     readonly liveReleaseTag: BilingualText;
     readonly sourceVersionLabel: BilingualText;
     readonly upgradeNote: BilingualText;
-    readonly allReleasesCta: BilingualText;
+    readonly releaseNotesCta: BilingualText;
     readonly buildHeading: BilingualText;
     readonly copyLabel: BilingualText;
     readonly copiedLabel: BilingualText;
@@ -110,8 +110,8 @@ export const SITE_COPY: SiteCopySchema = {
       en: 'Switch tabs below to inspect real 1440×900 desktop renders',
     },
     platformsNote: {
-      zh: '支持 Windows 10/11 · Linux (DEB / AppImage / RPM) · macOS (源码构建)',
-      en: 'Windows 10/11 · Linux (DEB / AppImage / RPM) · macOS (Build from Source)',
+      zh: 'Windows x64 · macOS（Apple 芯片 / Intel）· Linux x86_64',
+      en: 'Windows x64 · macOS (Apple silicon / Intel) · Linux x86_64',
     },
     badges: [
       { zh: 'Tauri 2 + React 19 + SQLite', en: 'Tauri 2 + React 19 + SQLite' },
@@ -156,8 +156,8 @@ export const SITE_COPY: SiteCopySchema = {
     eyebrow: { zh: '获取智域协同', en: 'Get LanMind' },
     title: { zh: '跨平台桌面安装与源码构建', en: 'Cross-Platform Installers & Source Builds' },
     subtitle: {
-      zh: '提供 Windows 安装向导与静默 MSI、Linux 主流发行版安装包，以及完整的跨平台本地开发与打包流水线。',
-      en: 'Download signed-ready Windows & Linux bundles from GitHub Releases or build natively on Windows, Linux, and macOS.',
+      zh: '下载 Windows 安装向导或 MSI、macOS 安装镜像，以及 Linux 的 DEB、AppImage 或 RPM。',
+      en: 'Download a Windows installer or MSI, a macOS disk image, or a DEB, AppImage, or RPM for Linux.',
     },
     detectedPrefix: { zh: '已识别当前系统：', en: 'Detected OS:' },
     recommendedTag: { zh: '推荐', en: 'Recommended' },
@@ -167,8 +167,8 @@ export const SITE_COPY: SiteCopySchema = {
       zh: '升级前请先完全退出运行中的应用并备份完整数据目录（含 SQLite 数据库与加密密钥），启动后将自动完成工作区与配置迁移。',
       en: 'Before upgrading, fully quit LanMind and back up your application data folder (SQLite DB + encryption keys).',
     },
-    allReleasesCta: { zh: '查看 GitHub Releases 全部版本', en: 'Browse All GitHub Releases' },
-    buildHeading: { zh: '本地开发与源码打包（含 macOS）', en: 'Build From Source (Windows / Linux / macOS)' },
+    releaseNotesCta: { zh: '查看本版本更新说明', en: 'View Release Notes' },
+    buildHeading: { zh: '本地开发与源码打包', en: 'Build From Source' },
     copyLabel: { zh: '复制命令', en: 'Copy' },
     copiedLabel: { zh: '已复制', en: 'Copied' },
   },

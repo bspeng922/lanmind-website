@@ -14,7 +14,7 @@ import {
   Terminal,
 } from 'lucide-react';
 import { useState } from 'react';
-import { REPO_URL, SOURCE_BUILD_COMMANDS } from '../data/releases';
+import { SOURCE_BUILD_COMMANDS } from '../data/releases';
 import { SITE_COPY } from '../data/siteCopy';
 import { formatBytes, getPlatformDisplayName, pickText } from '../tools/formatters';
 import { pickPrimaryAsset } from '../tools/releaseMapper';
@@ -84,9 +84,11 @@ export function DownloadSection({
               {pickText(SITE_COPY.download.liveReleaseTag, locale)}: {release.tagName}
               {isLiveRelease ? ' · Live' : ''}
             </span>
-            <span className="rounded-full border border-[var(--border-main)] bg-[var(--bg-card)] px-3 py-1 font-mono text-[var(--text-muted)]">
-              {pickText(SITE_COPY.download.sourceVersionLabel, locale)}: {release.sourceVersion}
-            </span>
+            {release.sourceVersion !== release.tagName && (
+              <span className="rounded-full border border-[var(--border-main)] bg-[var(--bg-card)] px-3 py-1 font-mono text-[var(--text-muted)]">
+                {pickText(SITE_COPY.download.sourceVersionLabel, locale)}: {release.sourceVersion}
+              </span>
+            )}
           </div>
         </div>
 
@@ -152,7 +154,7 @@ export function DownloadSection({
           })}
         </div>
 
-        {/* Upgrade Safety Notice + All Releases Link */}
+        {/* Upgrade notice and release notes */}
         <div className="mt-6 flex flex-col items-start justify-between gap-4 rounded-2xl border border-[var(--border-main)] bg-[var(--warning-subtle)] p-4 sm:flex-row sm:items-center sm:px-6">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-[var(--warning)]" />
@@ -161,12 +163,12 @@ export function DownloadSection({
             </p>
           </div>
           <a
-            href={`${REPO_URL}/releases`}
+            href={release.releaseUrl}
             target="_blank"
             rel="noopener noreferrer"
             className="btn-secondary inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-semibold"
           >
-            <span>{pickText(SITE_COPY.download.allReleasesCta, locale)}</span>
+            <span>{pickText(SITE_COPY.download.releaseNotesCta, locale)}</span>
             <ExternalLink className="h-3.5 w-3.5" />
           </a>
         </div>
