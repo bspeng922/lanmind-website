@@ -226,8 +226,8 @@ export const SCENARIOS: readonly ScenarioCard[] = [
     iconKey: 'lock',
     title: { zh: '涉密隔离内网与数据合规环境', en: 'Air-Gapped & Regulated Intranets' },
     summary: {
-      zh: '业务数据、AI 会话与凭据全量留在本地物理设备，满足严格的零外联、零云端留存要求。',
-      en: 'All records, AI sessions, and secrets stay strictly on local hardware for zero-cloud compliance.',
+      zh: '任务和文档可离线使用，AI 可接入内网模型。无法连接 GitHub 时自动隐藏更新入口。',
+      en: 'Work on tasks and documents offline and connect to local AI models. Update controls disappear when GitHub is unreachable.',
     },
     highlights: [
       { zh: '无任何遥测上报或必须连接的外部业务后端', en: 'Zero external telemetry or mandatory cloud endpoints' },

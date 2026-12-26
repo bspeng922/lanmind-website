@@ -96,8 +96,8 @@ export const SECURITY_FACTS: readonly SecurityFact[] = [
     label: { zh: '传输与分块加密', en: 'Transport & File Cipher' },
     value: 'ChaCha20-Poly1305',
     detail: {
-      zh: '同工作区 v5 节点签名握手，1 MiB 文件分块校验与断点续传',
-      en: 'Signed v5 workspace sessions with 1 MiB SHA-256 verified file chunks',
+      zh: '同工作区 v6 节点签名握手，1 MiB 文件分块校验与断点续传',
+      en: 'Signed v6 workspace sessions with 1 MiB SHA-256 verified file chunks',
     },
   },
   {
